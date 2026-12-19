@@ -66,9 +66,15 @@ Both suites start isolated MongoDB instances and never drop or write to the data
 
 ## AI development experience: Code0
 
-OpenAI Dot helped implement and test this draft. That assistance does not substitute for Code0.
+I used the Code0 VS Code extension to review Triage Desk's architecture and test setup at commit `1d8f0bd`. OpenAI Dot helped implement and run the automated tests; Code0 was used for the three code-review activities below, not to generate the implementation.
 
-No Code0 development results for **this repository** have been verified yet. The CodeZero/Codex integration failed in a separate workspace; that run does not count for this project. [Code0 verification checklist](docs/code0-checks.md) lists three activities to perform and record in this repository before submission. CodeZero can run Files, Code Graph, Feature Mapping and Git views independently of its chat agent ([Frigga's setup guide](https://www.frigga.cloud/docs/code0/install-and-connect)).
+| Activity | What Code0 showed | Independent verification and outcome |
+| --- | --- | --- |
+| Review the browser-test setup (Graph → Modules) | The `scripts` module depends on `server`. | [`scripts/browser-server.js`](scripts/browser-server.js) imports the actual Express app and starts it with a disposable MongoDB instance. This confirmed that the successful browser workflow tests exercised the app's real API (the separate recovery test deliberately simulated an error). |
+| Review issue-router wiring (Graph → Files) | `app.js` depends on `issues.js`, which depends on `validation.js` and `model.js`. | I checked the imports in [`app.js`](server/app.js) and [`issues.js`](server/issues.js), and confirmed that the router is mounted at `/api/issues`. This identified the files involved in an issue request. |
+| Trace validation before persistence (Functions → Triage API Server) | The feature map included the app, issue router, validation, and model files. | I checked the create route and the [invalid-priority test](test/api.test.js). The test verified that Express returns HTTP 400 and the issue list stays empty. The feature view reported one route, so I used source and tests instead of treating the map as a complete endpoint list. |
+
+[Code0 verification notes](docs/code0-checks.md)
 
 ## Limitations
 
